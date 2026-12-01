@@ -8,3 +8,4 @@
 - All external calls (Shopify, WhatsApp, Queue) must go through adapter interfaces in `app/adapters/`.
 - Prisma schema must stay SQLite-compatible for Stage 1 (store arrays as JSON-encoded `String` columns parsed with Zod, NOT Postgres-only `String[]`).
 - Security (Non-Negotiable): Every admin loader/action must call `await authenticate.admin(request)` first and derive `shopDomain` strictly from `session.shop`. Every query on tenant tables must scope by `shopId`. Validate all inputs/env with `zod`. Never log raw phone numbers, names, or tokens—use `app/security/pii-logger.server.ts`. Gate any dev simulator strictly behind `process.env.APP_MODE === "prototype" && process.env.NODE_ENV !== "production"`.
+- 2-Device Sync: Always run `git pull origin main` before starting a new task, and commit + push to `origin main` after tests pass. Never commit `.env` or `*.sqlite`.
