@@ -1,0 +1,10 @@
+- Read `SPEC.md` completely before editing any file. Work on ONLY the current requested milestone.
+- Make minimal, surgical edits; always run `npm run typecheck` (or `npx tsc --noEmit`) before finishing and fix every TS error.
+- Stack: `@shopify/shopify-app-react-router` (React Router v7) + TypeScript. NEVER import `@remix-run/*` or `@shopify/shopify-app-remix`.
+- UI: Strictly native Shopify Polaris Web Components (`s-page`, `s-section`, `s-stack`, `s-grid`, `s-box`, `s-button`, `s-badge`, `s-banner`, `s-table`, `s-text-field`, `s-checkbox`, `s-select`, `s-app-nav`). NEVER install Tailwind, shadcn, MUI, or write custom CSS hacks inside Admin screens.
+- NEVER use the deprecated Shopify REST Admin API; GraphQL Admin API only.
+- Always use `Link` from `react-router` and `redirect` returned from `authenticate.admin(request)`.
+- Route files (`app/routes/*`) must stay thin: authenticate -> Zod validate -> call `app/domain/` service -> return. Never put business logic or mock arrays inside React components.
+- All external calls (Shopify, WhatsApp, Queue) must go through adapter interfaces in `app/adapters/`.
+- Prisma schema must stay SQLite-compatible for Stage 1 (store arrays as JSON-encoded `String` columns parsed with Zod, NOT Postgres-only `String[]`).
+- Security (Non-Negotiable): Every admin loader/action must call `await authenticate.admin(request)` first and derive `shopDomain` strictly from `session.shop`. Every query on tenant tables must scope by `shopId`. Validate all inputs/env with `zod`. Never log raw phone numbers, names, or tokens—use `app/security/pii-logger.server.ts`. Gate any dev simulator strictly behind `process.env.APP_MODE === "prototype" && process.env.NODE_ENV !== "production"`.

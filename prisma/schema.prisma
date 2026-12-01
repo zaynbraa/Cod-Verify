@@ -1,0 +1,138 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Note that some adapters may set a maximum length for the String type by default, please ensure your strings are long
+// enough when changing adapters.
+// See https://www.prisma.io/docs/orm/reference/prisma-schema-reference#string for more information
+datasource db {
+  provider = "sqlite"
+  url      = "file:dev.sqlite"
+}
+
+model Session {
+  id                  String    @id
+  shop                String
+  state               String
+  isOnline            Boolean   @default(false)
+  scope               String?
+  expires             DateTime?
+  accessToken         String
+  userId              BigInt?
+  firstName           String?
+  lastName            String?
+  email               String?
+  accountOwner        Boolean   @default(false)
+  locale              String?
+  collaborator        Boolean?  @default(false)
+  emailVerified       Boolean?  @default(false)
+  refreshToken        String?
+  refreshTokenExpires DateTime?
+}
+
+model Shop {
+  id                       String              @id @default(cuid())
+  shopDomain               String              @unique
+  currencyCode             String              @default("AED")
+  isEnabled                Boolean             @default(false)
+  codKeywordsJson          String              @default("[\"cash on delivery\",\"cod\",\"الدفع عند الاستلام\"]")
+  holdFulfillment          Boolean             @default(true)
+  languageMode             String              @default("AUTO")
+  reminderAfterHours       Int                 @default(4)
+  timeoutAfterHours        Int                 @default(24)
+  buyerCancelAction        String              @default("AUTO_CANCEL_RESTOCK")
+  timeoutAction            String              @default("KEEP_ON_HOLD")
+  sendConfirmReply         Boolean             @default(false)
+  avgRtoCost               Float               @default(35)
+  maxOrdersPerPhonePerHour Int                 @default(2)
+  maxMessagesPer10Min      Int                 @default(30)
+  repeatCancellerThreshold Int                 @default(2)
+  monthlyHardCap           Int                 @default(500)
+  capBehavior              String              @default("HOLD_AND_TAG")
+  alertEmail               String?
+  planTier                 String              @default("FREE")
+  monthlyPlanLimit         Int                 @default(50)
+  uninstalledAt            DateTime?
+  createdAt                DateTime            @default(now())
+  updatedAt                DateTime            @updatedAt
+
+  whatsAppConnection       WhatsAppConnection?
+  verifications            CodVerification[]
+  usageEvents              UsageEvent[]
+  auditLogs                AuditLog[]
+}
+
+model WhatsAppConnection {
+  id                   String   @id @default(cuid())
+  shopId               String   @unique
+  shop                 Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  mode                 String   @default("MOCK")
+  wabaId               String?
+  phoneNumberId        String?  @unique
+  displayPhone         String?
+  verifiedName         String?
+  encryptedAccessToken String?
+  tokenIv              String?
+  tokenAuthTag         String?
+  tokenKeyVersion      Int      @default(1)
+  bilingualApproved    Boolean  @default(false)
+  status               String   @default("DISCONNECTED")
+  updatedAt            DateTime @updatedAt
+}
+
+model CodVerification {
+  id                      String    @id @default(cuid())
+  shopId                  String
+  shop                    Shop      @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  shopifyOrderId          String
+  shopifyOrderName        String
+  fulfillmentOrderIdsJson String    @default("[]")
+  holdHandle              String    @unique
+  customerFirstName       String?
+  phoneE164               String?
+  phoneHash               String?
+  orderTotal              Float
+  currencyCode            String
+  languageUsed            String    @default("en")
+  status                  String    @default("PENDING")
+  riskFlagsJson           String    @default("[]")
+  lastRenderedMessage     String?
+  whatsappMessageId       String?
+  manualResendCount       Int       @default(0)
+  reminderSentAt          DateTime?
+  resolvedAt              DateTime?
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @updatedAt
+
+  @@unique([shopId, shopifyOrderId])
+  @@index([shopId, status, createdAt])
+  @@index([shopId, phoneHash])
+}
+
+model UsageEvent {
+  id             String   @id @default(cuid())
+  shopId         String
+  shop           Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  verificationId String
+  eventType      String
+  billingPeriod  String
+  createdAt      DateTime @default(now())
+
+  @@index([shopId, billingPeriod])
+}
+
+model AuditLog {
+  id           String   @id @default(cuid())
+  shopId       String
+  shop         Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  actorType    String
+  action       String
+  targetId     String?
+  metadataJson String?
+  createdAt    DateTime @default(now())
+
+  @@index([shopId, createdAt])
+}
