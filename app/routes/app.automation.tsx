@@ -252,7 +252,9 @@ export default function AutomationScreen() {
         </s-banner>
       )}
 
-      <style>{`
+      <style
+        dangerouslySetInnerHTML={{
+          __html: `
         .automation-grid {
           display: grid;
           grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr);
@@ -274,7 +276,9 @@ export default function AutomationScreen() {
             grid-template-columns: 1fr;
           }
         }
-      `}</style>
+      `,
+        }}
+      />
 
       <div className="automation-grid">
         {/* =================================================================== */}

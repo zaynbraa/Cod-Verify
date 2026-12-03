@@ -11,7 +11,9 @@ export default function App() {
           rel="stylesheet"
           href="https://cdn.shopify.com/static/fonts/inter/v4/styles.css"
         />
-        <style>{`
+        <style
+          dangerouslySetInnerHTML={{
+            __html: `
           *, *::before, *::after {
             box-sizing: border-box;
           }
@@ -24,7 +26,9 @@ export default function App() {
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
           }
-        `}</style>
+        `,
+          }}
+        />
         <Meta />
         <Links />
       </head>
